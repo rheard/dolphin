@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The GBA Link bridge names itself with these strings when it switches the phone to accessory
+     mode. They must match GbaLinkUsb.MANUFACTURER and GbaLinkUsb.MODEL. -->
+<resources>
+    <usb-accessory
+        manufacturer="Dolphin Emulator"
+        model="GBA Link"/>
+</resources>

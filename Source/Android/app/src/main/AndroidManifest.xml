@@ -21,6 +21,10 @@
         android:required="false"/>
 
     <uses-feature android:glEsVersion="0x00030000"/>
+    <!-- GBA Link can use a USB cable, but works without one. -->
+    <uses-feature
+        android:name="android.hardware.usb.accessory"
+        android:required="false"/>
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
@@ -30,6 +34,9 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- GBA Link: keeps WiFi out of power saving while playing, and hears the bridge's announcements. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 
     <application
@@ -143,6 +150,35 @@
             android:name=".features.netplay.ui.NetplayActivity"
             android:exported="false"
             android:theme="@style/Theme.Dolphin.Main" />
+
+        <activity
+            android:name=".features.gbalink.ui.GbaLinkSetupActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dolphin.Main" />
+
+        <!-- Handles rotating and folding itself, so the connection survives both. A single instance,
+             so plugging in during a session hands the cable to that session. -->
+        <activity
+            android:name=".features.gbalink.ui.GbaLinkActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Dolphin.Main" />
+
+        <!-- Plugging into the GBA Link bridge offers to open Dolphin here. -->
+        <activity
+            android:name=".features.gbalink.ui.GbaLinkUsbActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED"
+                android:resource="@xml/gba_link_accessory_filter"/>
+        </activity>
 
         <activity
             android:name=".features.riivolution.ui.RiivolutionBootActivity"
