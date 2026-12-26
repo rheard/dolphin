@@ -31,6 +31,7 @@
 #include "Core/Config/MainSettings.h"
 #include "Core/ConfigManager.h"
 #include "Core/Core.h"
+#include "Core/HW/GBAFrameFeed.h"
 #include "Core/HW/SystemTimers.h"
 #include "Core/Host.h"
 #include "Core/NetPlayProto.h"
@@ -260,6 +261,7 @@ bool Core::Start(u64 gc_ticks)
   {
     SetSIODriver();
     SetAVStream();
+    m_frame_feed = FrameFeed::Acquire();
   }
 
   SetVideoBuffer();
@@ -283,6 +285,12 @@ bool Core::Start(u64 gc_ticks)
 void Core::Stop()
 {
   m_event_thread.Shutdown();
+
+  if (m_frame_feed)
+  {
+    m_frame_feed->DeviceStopped(m_device_number);
+    m_frame_feed.reset();
+  }
 
   if (m_core)
   {
@@ -457,6 +465,13 @@ void Core::AddCallbacks()
     auto core = static_cast<Core*>(context);
     if (auto host = core->m_host.lock())
       host->FrameEnded(core->m_video_buffer);
+    if (core->m_frame_feed)
+    {
+      u32 width;
+      u32 height;
+      core->m_core->currentVideoSize(core->m_core, &width, &height);
+      core->m_frame_feed->PushFrame(core->m_device_number, width, height, core->m_video_buffer);
+    }
   };
   m_core->addCoreCallbacks(m_core, &callbacks);
 }

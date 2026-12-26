@@ -37,6 +37,7 @@ namespace HW::GBA
 {
 
 class Core;
+class FrameFeed;
 
 struct SIODriver : GBASIODriver
 {
@@ -155,6 +156,7 @@ private:
   bool m_force_disconnect = false;
 
   std::weak_ptr<GBAHostInterface> m_host;
+  std::shared_ptr<FrameFeed> m_frame_feed;
 
   // Set by the GC thread before issuing a SyncEventType::RunCommand.
   int m_joybus_command_transfer_time{};
